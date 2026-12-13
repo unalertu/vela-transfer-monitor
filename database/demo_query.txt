@@ -1,0 +1,22 @@
+-- Read only. Match the receipt number to the database ID.
+SELECT id, sender, recipient, amount, model_version, round(anomaly_score::numeric,4) AS score,
+       round(threshold::numeric,4) AS threshold, flagged, status
+FROM transfer_history ORDER BY id DESC LIMIT 5;
+
+-- Inputs saved at the time of the transfer (IF-1 has no last-hour or payee field).
+SELECT id, round(typical_amount,2) AS average, round(ln(1+amount),3) AS log_amount,
+       round(amount/typical_amount,2) AS ratio, round(amount/balance_before,4) AS share,
+       hour_of_day, recent_count, new_recipient
+FROM transfer_history ORDER BY id DESC LIMIT 5;
+
+SELECT * FROM live_profile WHERE sender_id=1;
+SELECT * FROM review_history ORDER BY decided_at DESC LIMIT 5;
+SELECT status, count(*) FROM alerts GROUP BY status;
+CALL daily_report(current_date, NULL);
+
+-- Show the experiment read directly from the database.
+SELECT split, actual_anomaly, count(*) FROM samples GROUP BY split, actual_anomaly;
+SELECT log_amount, relative_amount, balance_share, hour_of_day, recent_count, new_recipient
+FROM model_inputs WHERE split='train' ORDER BY id LIMIT 3;
+
+EXPLAIN ANALYZE SELECT avg(amount) FROM samples WHERE split='train' AND sender_id=1;

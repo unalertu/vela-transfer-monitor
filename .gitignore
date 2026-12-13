@@ -1,0 +1,15 @@
+node_modules/
+dist/
+__pycache__/
+.venv/
+*.pyc
+.env
+*.log
+.vscode/
+.tmp/
+*.zip
+output/
+# Private class notes and instructor material
+CMP307_Gereksinimler.md
+Database_en_1.pptx
+project_file_en.pdf

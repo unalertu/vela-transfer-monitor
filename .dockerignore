@@ -1,0 +1,12 @@
+**
+!backend/
+!backend/**
+!frontend/
+!frontend/**
+frontend/node_modules
+frontend/dist
+backend/__pycache__
+!tests/
+!tests/**
+!database/
+!database/**

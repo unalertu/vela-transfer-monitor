@@ -1,0 +1,33 @@
+name: cmp307-vela
+services:
+  db:
+    image: postgres:17.11-alpine
+    environment:
+      POSTGRES_DB: vela
+      POSTGRES_USER: vela
+      POSTGRES_PASSWORD: local_demo_only
+      TZ: Europe/Istanbul
+    volumes:
+      - records:/var/lib/postgresql/data
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U vela -d vela"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://vela:local_demo_only@db:5432/vela
+    ports:
+      - "127.0.0.1:5080:5080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5080/api/health')"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+volumes:
+  records: {}

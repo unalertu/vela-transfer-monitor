@@ -1,0 +1,102 @@
+{
+  "info": {
+    "name": "Vela · CMP307",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5080"
+    },
+    {
+      "key": "transferId",
+      "value": "3"
+    }
+  ],
+  "item": [
+    {
+      "name": "Check database availability",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Load accounts and transfer history",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/dashboard"
+      }
+    },
+    {
+      "name": "Read test metrics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/metrics"
+      }
+    },
+    {
+      "name": "Send a demo transfer",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/transfers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"recipient_id\": 2,\n  \"amount\": \"500.00\",\n  \"note\": \"Dinner\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Send a large transfer",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/transfers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"recipient_id\": 2,\n  \"amount\": \"18000.00\",\n  \"note\": \"Demo transfer\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('The model flagged the transfer', () => pm.expect(pm.response.json().flagged).to.be.true);",
+              "if (pm.response.json().flagged) pm.collectionVariables.set('transferId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Review an open alert",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/api/alerts/{{transferId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Escalated\",\n  \"note\": \"Large transfer compared with sender average\"\n}"
+        }
+      }
+    }
+  ]
+}

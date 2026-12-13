@@ -1,0 +1,133 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Vela · Transfer simulation",
+    "description": "Local class demo. Requests change only fictional records. Check the dashboard for an open transfer ID before reviewing an alert.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Check database availability",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        }
+      }
+    },
+    "/api/dashboard": {
+      "get": {
+        "summary": "Load accounts and transfer history",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        }
+      }
+    },
+    "/api/metrics": {
+      "get": {
+        "summary": "Read test metrics",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          }
+        }
+      }
+    },
+    "/api/transfers": {
+      "post": {
+        "summary": "Send a demo transfer",
+        "responses": {
+          "201": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid input"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "recipient_id": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 12
+                  },
+                  "amount": {
+                    "type": "string",
+                    "pattern": "^[0-9]{1,10}(\\.[0-9]{1,2})?$"
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                },
+                "required": ["recipient_id", "amount"]
+              },
+              "example": {
+                "recipient_id": 2,
+                "amount": "500.00",
+                "note": "Dinner"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts/{id}": {
+      "patch": {
+        "summary": "Review an open alert",
+        "responses": {
+          "200": {
+            "description": "Successful response"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "409": {
+            "description": "No open alert"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": { "type": "string", "maxLength": 160 },
+                  "status": {
+                    "type": "string",
+                    "enum": ["Cleared", "Escalated"]
+                  }
+                },
+                "required": ["status"]
+              },
+              "example": {
+                "status": "Escalated",
+                "note": "High amount compared with the sender average"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 3
+          }
+        ]
+      }
+    }
+  }
+}
